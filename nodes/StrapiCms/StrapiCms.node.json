@@ -1,0 +1,22 @@
+{
+  "node": "n8n-nodes-strapi.strapiCms",
+  "nodeVersion": "1.0",
+  "codexVersion": "1.0",
+  "categories": [
+    "Development",
+    "Productivity"
+  ],
+  "resources": {
+    "primaryDocumentation": [
+      {
+        "url": "https://docs.strapi.io/cms/features/content-manager"
+      }
+    ]
+  },
+  "alias": [
+    "Strapi",
+    "CMS",
+    "Localization",
+    "i18n"
+  ]
+}

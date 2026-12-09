@@ -1,0 +1,65 @@
+# n8n-nodes-strapi
+
+An n8n community node for Strapi 5 editorial content management and localization.
+
+## Scope
+
+The MVP uses Strapi's **Admin API** (Content Manager, Content-Type Builder and i18n routes). It does not use the public `/api` Content API, whose API tokens and permission model are separate. Content API support is a future enhancement. Internal Admin API routes and response formats may change between Strapi versions; test against your instance before use.
+
+## Install locally
+
+Requires Node.js 22.16+ and a compatible n8n instance. This package has not been published to npm. Build and inspect a local tarball:
+
+```sh
+npm ci
+npm run validate
+npm pack
+```
+
+Install the tarball only in a dedicated test n8n environment's community-node directory, then restart that instance. Do not install into an existing production or personal n8n instance for development testing.
+
+## Credentials
+
+Create a **Strapi Admin API** credential in n8n with:
+
+- **CMS Base URL:** the CMS origin (e.g. `http://localhost:1337` for a local instance), not the `/admin` UI or `/api` endpoint.
+- **Admin Bearer Token:** an admin credential authorized for the relevant content types and locales. A Content API token will not work here.
+
+Keep tokens in n8n credentials or local environment variables. Never store them in workflow expressions, code, documentation or logs. Use HTTPS for remote CMS connections and apply least-privilege content permissions.
+
+## Operations
+
+| Operation | Purpose |
+|---|---|
+| List Content Types | Discover available content type UIDs and metadata |
+| Get Schema | Inspect a content type's schema |
+| List Documents | Paginated collection-type document lookup |
+| Get Document | Read a single or collection type document by status and locale |
+| List Locales | Discover configured locales |
+| Fill From Locale | Fetch Strapi's prepared localization payload without writing a draft |
+| Update Draft | Submit JSON to a document draft |
+| Update Locale Draft | Submit JSON to a selected locale's draft |
+
+Choose content types and locales through the metadata-backed selectors or enter their IDs. Collection types require Strapi 5 `documentId` (not a numeric database ID); single types do not use a document ID. Draft and published reads are available where supported. Writes use draft status only, require explicit confirmation and respect the CMS's own validation and permissions.
+
+A typical localization workflow is: manually trigger → Fill From Locale → translate the payload in a separate step → inspect/approve the JSON → confirm Update Locale Draft. Fill does not translate or persist content. The update can overwrite an existing target draft, so review the locale and payload before enabling the write. Ensure the JSON matches the content type's schema, preserves necessary relations/media/components, and contains only intended changes. Complex nested writes are not yet validated live.
+
+Create, delete, publish, unpublish, and media upload are outside this MVP. See [Admin API compatibility and permissions](docs/admin-api.md) for the distinction between server capability and supported node operations.
+
+## Data privacy
+
+CMS responses may contain unpublished or sensitive content. Node outputs become n8n execution data; configure execution retention, access controls and downstream integrations accordingly. Review which fields are sent to external services, including AI translation providers.
+
+## Development and validation
+
+```sh
+npm ci
+npm run validate      # lint, typecheck, mocked tests, build, dry-run package inspection
+npm run smoke:cms     # local read-only smoke test; opt-in, requires an admin token
+```
+
+The smoke test requires `STRAPI_ADMIN_TOKEN` and `CMS_SMOKE_UID` (for example, `api::article.article`). It defaults to `http://localhost:1337`, source locale `en` and target `es`. Optional overrides: `STRAPI_BASE_URL` (loopback only), `CMS_SMOKE_DOCUMENT_ID`, `CMS_SMOKE_LOCALE`, and `CMS_SMOKE_TARGET_LOCALE`. The transport rejects non-GET requests and redirects; output contains only step names and counts, not content or tokens. No live mutation or publication is performed by CI or the smoke test.
+
+Optional runtime smoke (requires the `n8n` CLI on `PATH`, or `N8N_BIN`): run `node scripts/smoke-n8n.mjs` after building. This executes a workflow with a fake admin credential against a loopback HTTP fixture, using a temporary n8n user folder. It does not install the node into your n8n environment or contact a CMS.
+
+License: MIT.

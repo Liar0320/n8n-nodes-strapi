@@ -1,0 +1,54 @@
+{
+  "name": "n8n-nodes-strapi",
+  "version": "0.1.0",
+  "description": "n8n community node for Strapi 5 content management and localization",
+  "license": "MIT",
+  "author": {
+    "name": "liar0320",
+    "url": "https://github.com/Liar0320"
+  },
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "strapi",
+    "cms"
+  ],
+  "engines": {
+    "node": ">=22.16"
+  },
+  "files": [
+    "dist",
+    "docs"
+  ],
+  "scripts": {
+    "build": "n8n-node build",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "check:pack": "node scripts/check-pack.mjs",
+    "validate": "npm run lint && npm run typecheck && npm test && npm run build && npm run check:pack",
+    "smoke:cms": "tsx scripts/smoke-cms.ts"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": false,
+    "credentials": [
+      "dist/credentials/StrapiAdminApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/StrapiCms/StrapiCms.node.js"
+    ]
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "0.57.4",
+    "@types/node": "^24.0.0",
+    "eslint": "^9.0.0",
+    "n8n-workflow": "2.48.2",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
+}
