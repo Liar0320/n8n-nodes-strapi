@@ -10,7 +10,11 @@ The MVP uses Strapi's **Admin API** (Content Manager, Content-Type Builder and i
 
 Validated with **self-hosted n8n 2.49.9** and **Strapi 5.51**: discovery, document reads, locale fill, and simple-field draft updates with readback in two locales. Complex component, dynamic zone, relation and media writes have not been validated live. This is not an n8n Cloud-verified node.
 
-## Install locally
+## Install
+
+In a self-hosted n8n instance, open **Settings → Community nodes**, select **Install a community node**, and enter `n8n-nodes-strapi`. Follow the prompts to complete installation. Community nodes must be enabled on the instance; see the [n8n community nodes documentation](https://docs.n8n.io/integrations/community-nodes/installation/) for details.
+
+### Install from source
 
 Requires Node.js 22.16+ and a compatible n8n instance. To install from source, build and inspect a local tarball:
 
@@ -30,6 +34,15 @@ Create a **Strapi Admin API** credential in n8n with:
 - **Admin Bearer Token:** an admin credential authorized for the relevant content types and locales. A Content API token will not work here.
 
 Keep tokens in n8n credentials or local environment variables. Never store them in workflow expressions, code, documentation or logs. Use HTTPS for remote CMS connections and apply least-privilege content permissions.
+
+## Read-only example: list locales
+
+1. Create a workflow and add a **Manual Trigger** node.
+2. Add a **Strapi CMS** node and connect it to the trigger.
+3. Select your **Strapi Admin API** credential and choose **List Locales** as the operation.
+4. Execute the workflow and inspect the Strapi CMS node's output for the configured locales.
+
+This operation only reads locale information; it does not modify CMS content. Keep the admin token in the credential, not in the workflow itself.
 
 ## Operations
 
