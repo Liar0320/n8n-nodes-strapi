@@ -1,0 +1,75 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-release-n8n-nodes-strapi
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Check release tag, source and npm availability
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          SOURCE_VISIBILITY: ${{ github.event.repository.visibility }}
+        run: |
+          test "$SOURCE_VISIBILITY" = public
+          node scripts/release-metadata.mjs "$RELEASE_TAG"
+      - name: Pin npm for trusted publishing
+        run: npm install --global npm@11.6.2
+      - run: npm ci
+      - run: npm run validate
+      - name: Build and inspect the release tarball
+        run: node scripts/check-pack.mjs --artifact
+      - name: Smoke test the tarball in isolated n8n 2.49.9
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          npm install --global n8n@2.49.9 --no-audit --no-fund
+          bash scripts/smoke-packed.sh ".artifacts/package/n8n-nodes-strapi-${RELEASE_TAG#v}.tgz"
+      - name: Publish the tested tarball using npm Trusted Publishing
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: npm publish "./.artifacts/package/n8n-nodes-strapi-${RELEASE_TAG#v}.tgz" --ignore-scripts --access public --provenance --tag latest
+
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Create GitHub Release from checked-in notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          node scripts/release-metadata.mjs "$RELEASE_TAG" --notes-only
+          gh release create "$RELEASE_TAG" --verify-tag --title "$RELEASE_TAG" --notes-file .artifacts/release-notes.md --latest

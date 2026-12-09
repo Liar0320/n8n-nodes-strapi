@@ -7,6 +7,18 @@
     "name": "liar0320",
     "url": "https://github.com/Liar0320"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Liar0320/n8n-nodes-strapi.git"
+  },
+  "homepage": "https://github.com/Liar0320/n8n-nodes-strapi#readme",
+  "bugs": {
+    "url": "https://github.com/Liar0320/n8n-nodes-strapi/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "keywords": [
     "n8n-community-node-package",
     "n8n",
@@ -18,7 +30,8 @@
   },
   "files": [
     "dist",
-    "docs"
+    "docs",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "build": "n8n-node build",

@@ -6,9 +6,13 @@ An n8n community node for Strapi 5 editorial content management and localization
 
 The MVP uses Strapi's **Admin API** (Content Manager, Content-Type Builder and i18n routes). It does not use the public `/api` Content API, whose API tokens and permission model are separate. Content API support is a future enhancement. Internal Admin API routes and response formats may change between Strapi versions; test against your instance before use.
 
+## Compatibility
+
+Validated with **self-hosted n8n 2.49.9** and **Strapi 5.51**: discovery, document reads, locale fill, and simple-field draft updates with readback in two locales. Complex component, dynamic zone, relation and media writes have not been validated live. This is not an n8n Cloud-verified node.
+
 ## Install locally
 
-Requires Node.js 22.16+ and a compatible n8n instance. This package has not been published to npm. Build and inspect a local tarball:
+Requires Node.js 22.16+ and a compatible n8n instance. To install from source, build and inspect a local tarball:
 
 ```sh
 npm ci
@@ -61,5 +65,7 @@ npm run smoke:cms     # local read-only smoke test; opt-in, requires an admin to
 The smoke test requires `STRAPI_ADMIN_TOKEN` and `CMS_SMOKE_UID` (for example, `api::article.article`). It defaults to `http://localhost:1337`, source locale `en` and target `es`. Optional overrides: `STRAPI_BASE_URL` (loopback only), `CMS_SMOKE_DOCUMENT_ID`, `CMS_SMOKE_LOCALE`, and `CMS_SMOKE_TARGET_LOCALE`. The transport rejects non-GET requests and redirects; output contains only step names and counts, not content or tokens. No live mutation or publication is performed by CI or the smoke test.
 
 Optional runtime smoke (requires the `n8n` CLI on `PATH`, or `N8N_BIN`): run `node scripts/smoke-n8n.mjs` after building. This executes a workflow with a fake admin credential against a loopback HTTP fixture, using a temporary n8n user folder. It does not install the node into your n8n environment or contact a CMS.
+
+See [CHANGELOG.md](CHANGELOG.md) for release notes and [release procedures](docs/releases.md) for publishing.
 
 License: MIT.

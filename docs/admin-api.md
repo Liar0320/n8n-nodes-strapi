@@ -26,4 +26,4 @@ Draft updates require explicit confirmation and a content type with Draft & Publ
 
 ## Validation scope
 
-Read operations have been exercised against Strapi 5.51. Automated tests use mocked writes; complex nested writes have not been validated live. The optional CMS smoke test permits GET requests only. Standalone creation, deletion, publication, unpublication and media upload are outside the current node scope.
+Read operations and simple-field draft writes in two locales have been exercised with self-hosted n8n 2.49.9 and Strapi 5.51. Automated tests use mocked writes; complex nested writes have not been validated live. The optional CMS smoke test permits GET requests only. Standalone creation, deletion, publication, unpublication and media upload are outside the current node scope.
