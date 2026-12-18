@@ -5,7 +5,8 @@ const locatorModes = (method: string, label: string): INodePropertyMode[] => [
   { displayName: `By ${label}`, name: 'id', type: 'string' },
 ];
 
-const documentOperations = ['listDocuments', 'getDocument', 'updateDraft', 'fillFromLocale', 'updateLocaleDraft'];
+const templateOperations = ['fillFromLocale', 'prepareTranslationTemplate'];
+const documentOperations = ['listDocuments', 'getDocument', 'updateDraft', ...templateOperations, 'updateLocaleDraft'];
 const writeOperations = ['updateDraft', 'updateLocaleDraft'];
 
 export const properties: INodeProperties[] = [
@@ -19,6 +20,7 @@ export const properties: INodeProperties[] = [
       { name: 'List Content Types', value: 'listContentTypes', action: 'List content types' },
       { name: 'List Documents', value: 'listDocuments', action: 'List documents' },
       { name: 'List Locales', value: 'listLocales', action: 'List locales' },
+      { name: 'Prepare Translation Template', value: 'prepareTranslationTemplate', action: 'Prepare a translation template', description: 'Read a localization template and optionally compact images without writing any content' },
       { name: 'Update Draft', value: 'updateDraft', action: 'Update a document draft' },
       { name: 'Update Locale Draft', value: 'updateLocaleDraft', action: 'Update a localized document draft' },
     ],
@@ -38,12 +40,12 @@ export const properties: INodeProperties[] = [
   {
     displayName: 'Source Locale', name: 'sourceLocale', type: 'resourceLocator', required: true,
     default: { mode: 'list', value: '' }, modes: locatorModes('searchLocales', 'Code'),
-    displayOptions: { show: { operation: ['fillFromLocale'] } },
+    displayOptions: { show: { operation: templateOperations } },
   },
   {
     displayName: 'Target Locale', name: 'targetLocale', type: 'resourceLocator', required: true,
     default: { mode: 'list', value: '' }, modes: locatorModes('searchLocales', 'Code'),
-    displayOptions: { show: { operation: ['fillFromLocale', 'updateLocaleDraft'] } },
+    displayOptions: { show: { operation: [...templateOperations, 'updateLocaleDraft'] } },
   },
   {
     displayName: 'Status', name: 'status', type: 'options', default: 'draft',
@@ -54,8 +56,13 @@ export const properties: INodeProperties[] = [
     displayName: 'Document', name: 'documentId', type: 'resourceLocator',
     default: { mode: 'id', value: '' }, modes: locatorModes('searchDocuments', 'ID'),
     typeOptions: { loadOptionsDependsOn: ['uid.value', 'locale.value', 'sourceLocale.value', 'targetLocale.value', 'status', 'operation'] },
-    displayOptions: { show: { operation: ['getDocument', 'fillFromLocale', ...writeOperations] } },
+    displayOptions: { show: { operation: ['getDocument', ...templateOperations, ...writeOperations] } },
     description: 'Strapi document ID (not the numeric entry ID). Leave empty for single types.',
+  },
+  {
+    displayName: 'Image Upload Provider', name: 'imageProvider', type: 'string', default: '',
+    displayOptions: { show: { operation: ['prepareTranslationTemplate'] } },
+    description: 'Exact upload provider to compact images from. Leave empty to keep all media objects unchanged.',
   },
   {
     displayName: 'Page', name: 'page', type: 'number', default: 1, typeOptions: { minValue: 1, numberPrecision: 0 },

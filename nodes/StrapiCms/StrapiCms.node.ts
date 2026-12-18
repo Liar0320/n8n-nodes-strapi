@@ -15,6 +15,7 @@ import type {
 import { CmsError, StrapiClient } from '../../shared/client';
 import { ContentManager } from '../../shared/contentManager';
 import { fillFromLocale, updateDraft } from '../../shared/localization';
+import { prepareTranslationTemplate } from '../../shared/translationTemplate';
 import type { JsonObject, RequestTransport } from '../../shared/client';
 import { properties } from './properties';
 import codex from './StrapiCms.node.json';
@@ -145,7 +146,7 @@ export class StrapiCms implements INodeType {
           const uid = locatorValue(this.getCurrentNodeParameter('uid'), 'Content type');
           if (!uid || uid.startsWith('=')) return { results: [] };
           const operation = this.getCurrentNodeParameter('operation');
-          const localeParam = operation === 'fillFromLocale' ? 'sourceLocale'
+          const localeParam = operation === 'fillFromLocale' || operation === 'prepareTranslationTemplate' ? 'sourceLocale'
             : operation === 'updateLocaleDraft' ? undefined : 'locale';
           // An unset target locale still allows selecting the document from the default locale.
           const locale = localeParam ? locatorValue(this.getCurrentNodeParameter(localeParam), 'Locale') : '';
@@ -206,9 +207,14 @@ export class StrapiCms implements INodeType {
               rows = [await manager.getDocument(uid, locator('documentId', 'Document ID'), locator('locale', 'Locale'), statusValue(parameter('status', 'draft')))];
               break;
             case 'fillFromLocale':
-              rows = [await fillFromLocale(manager, uid, locator('documentId', 'Document ID'),
-                locator('sourceLocale', 'Source locale', true), locator('targetLocale', 'Target locale', true))];
+            case 'prepareTranslationTemplate': {
+              const provider = operation === 'prepareTranslationTemplate' ? parameter('imageProvider', '') : '';
+              if (typeof provider !== 'string') throw new InputError('Image Upload Provider must be a string.');
+              const template = await fillFromLocale(manager, uid, locator('documentId', 'Document ID'),
+                locator('sourceLocale', 'Source locale', true), locator('targetLocale', 'Target locale', true));
+              rows = [operation === 'prepareTranslationTemplate' ? prepareTranslationTemplate(template, provider.trim()) : template];
               break;
+            }
             case 'updateLocaleDraft':
             case 'updateDraft': {
               const localizedUpdate = operation === 'updateLocaleDraft';

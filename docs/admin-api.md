@@ -11,7 +11,7 @@ This node uses the Strapi Admin API, not the public Content API. Admin routes ar
 | Get collection document | `GET /content-manager/collection-types/{uid}/{documentId}` | Document read |
 | Get single document | `GET /content-manager/single-types/{uid}` | Single type read |
 | List locales | `GET /i18n/locales` | Locale read |
-| Fill From Locale | `GET /i18n/content-manager/get-fill-from-locale/{uid}` | Localization source and applicable content access |
+| Fill From Locale / Prepare Translation Template | `GET /i18n/content-manager/get-fill-from-locale/{uid}` | Localization source and applicable content access |
 | Update Draft / Update Locale Draft | `PUT /content-manager/collection-types/{uid}/{documentId}` or `PUT /content-manager/single-types/{uid}` | Draft update and applicable locale access |
 
 Permissions depend on the server role, content type, fields and locales. Successful reads do not imply write access. A public Content API token is not interchangeable with an admin credential.

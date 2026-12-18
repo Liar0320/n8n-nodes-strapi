@@ -54,12 +54,15 @@ This operation only reads locale information; it does not modify CMS content. Ke
 | Get Document | Read a single or collection type document by status and locale |
 | List Locales | Discover configured locales |
 | Fill From Locale | Fetch Strapi's prepared localization payload without writing a draft |
+| Prepare Translation Template | Fetch the localization payload and optionally compact matching images to their numeric IDs |
 | Update Draft | Submit JSON to a document draft |
 | Update Locale Draft | Submit JSON to a selected locale's draft |
 
 Choose content types and locales through the metadata-backed selectors or enter their IDs. Collection types require Strapi 5 `documentId` (not a numeric database ID); single types do not use a document ID. Draft and published reads are available where supported. Writes use draft status only, require explicit confirmation and respect the CMS's own validation and permissions.
 
 A typical localization workflow is: manually trigger → Fill From Locale → translate the payload in a separate step → inspect/approve the JSON → confirm Update Locale Draft. Fill does not translate or persist content. The update can overwrite an existing target draft, so review the locale and payload before enabling the write. Ensure the JSON matches the content type's schema, preserves necessary relations/media/components, and contains only intended changes. Complex nested writes are not yet validated live.
+
+**Prepare Translation Template** is read-only and returns `{ payload, media }`. It keeps relation instructions and compacts the top-level `spu` and `freeGifts` references with a `documentId`, removing display metadata while keeping locale, status and ordering information. References without a `documentId` are left unchanged. Set **Image Upload Provider** to compact image objects from that exact provider into numeric IDs; leave it empty to keep media unchanged. The `media` array records each compacted image's path and original ID for downstream checks. If using an AI step, keep the original relation instructions for writeback rather than relying on the model to reproduce them.
 
 Create, delete, publish, unpublish, and media upload are outside this MVP. See [Admin API compatibility and permissions](docs/admin-api.md) for the distinction between server capability and supported node operations.
 

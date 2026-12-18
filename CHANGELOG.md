@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- Adds the read-only **Prepare Translation Template** operation. It can reduce images from a selected upload provider to numeric IDs and compact `spu` and `freeGifts` relation references while retaining the information required for writeback.
+
 ## 0.1.0
 
 - Introduces the Strapi CMS node for self-hosted n8n: content type and locale discovery, schema and document reads, read-only locale fill, and explicitly confirmed draft updates.
